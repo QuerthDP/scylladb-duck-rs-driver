@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+concurrency:
+  group: ci-${{ github.ref }}-${{ github.event.pull_request.draft }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DUCKLING_VERSION: v0.4
+      DUCKLING_SHA256: b041020028b9d3001bfbb697fc58e0f2dc9610d365505dd882460bfd30bb7514
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Duckling
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO "https://github.com/ducktype-org/duckling/releases/download/$DUCKLING_VERSION/duckling-dev-linux-x86_64.tar.gz"
+          echo "$DUCKLING_SHA256  duckling-dev-linux-x86_64.tar.gz" | sha256sum --check
+          tar -xzf duckling-dev-linux-x86_64.tar.gz
+          echo "$PWD/duckling-dev-linux-x86_64/bin" >> "$GITHUB_PATH"
+
+      - name: Build and run the example
+        run: duck -C example run
