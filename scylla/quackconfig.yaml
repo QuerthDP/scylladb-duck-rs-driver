@@ -1,0 +1,7 @@
+metadata:
+  name: scylla
+  version: '0.0.0'
+dependencies:
+  scylla_sys:
+    source:
+      path: ../scylla_sys

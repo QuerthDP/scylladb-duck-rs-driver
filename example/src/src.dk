@@ -1,4 +1,4 @@
-import core.builtins.*;
+import scylla.*;
 
 fun main() = {
     return 0;
